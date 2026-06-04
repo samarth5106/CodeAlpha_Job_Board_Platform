@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TalentGrid | Enterprise Matrix</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans min-h-screen p-4 md:p-8 flex flex-col items-center">
+
+    <div id="authContainer" class="w-full max-w-md bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-2xl space-y-6 my-auto">
+        <div class="text-center">
+            <h1 class="text-3xl font-black tracking-tight text-indigo-400">TalentGrid</h1>
+            <p id="authSubtitle" class="text-slate-400 text-xs mt-1">Sign in to access your talent nodes</p>
+        </div>
+
+        <form id="authForm" class="space-y-4">
+            <div id="nameFieldWrapper" class="hidden">
+                <label class="block text-xs font-medium text-slate-400 mb-1">Full Name</label>
+                <input type="text" id="authName" placeholder="Samarth Rathod" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3.5 py-2 text-sm text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            </div>
+            <div>
+                <label class="block text-xs font-medium text-slate-400 mb-1">Email Address</label>
+                <input type="email" id="authEmail" placeholder="samarth@gmail.com" required class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3.5 py-2 text-sm text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            </div>
+            <div>
+                <label class="block text-xs font-medium text-slate-400 mb-1">Password</label>
+                <input type="password" id="authPassword" placeholder="••••••••" required class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3.5 py-2 text-sm text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            </div>
+            <div id="roleFieldWrapper" class="hidden">
+                <label class="block text-xs font-medium text-slate-400 mb-1">Platform Context Role</label>
+                <select id="authRole" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3.5 py-2 text-xs text-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    <option value="candidate">Candidate (Looking for Work)</option>
+                    <option value="employer">Employer (Posting Openings)</option>
+                </select>
+            </div>
+            <button type="submit" id="authSubmitBtn" class="w-full bg-indigo-500 hover:bg-indigo-600 text-white font-bold py-2.5 rounded-lg text-sm transition cursor-pointer">Login Session</button>
+        </form>
+
+        <p class="text-xs text-center text-slate-500">
+            <span id="authToggleText">New to TalentGrid?</span> 
+            <button id="authToggleBtn" class="text-indigo-400 hover:underline font-semibold ml-1 cursor-pointer">Create Account</button>
+        </p>
+    </div>
+
+    <div id="appDashboard" class="hidden w-full max-w-5xl">
+        <header class="flex flex-col sm:flex-row justify-between items-center border-b border-slate-800 pb-6 mb-8 gap-4">
+            <div class="text-center sm:text-left">
+                <h1 class="text-3xl font-black tracking-tight text-indigo-400">TalentGrid</h1>
+                <p class="text-slate-400 text-xs mt-0.5">Welcome back, <span id="sessionUserName" class="text-slate-200 font-bold">User</span> (<span id="sessionUserRole" class="capitalize text-indigo-300">Role</span>)</p>
+            </div>
+            
+            <div class="flex items-center gap-4">
+                <div id="dashboardTabs" class="bg-slate-900 p-1.5 rounded-xl border border-slate-800 flex gap-2">
+                    <button id="tabCandidate" class="px-4 py-2 font-bold text-xs rounded-lg cursor-pointer transition">Candidate Feed</button>
+                    <button id="tabEmployer" class="px-4 py-2 font-bold text-xs rounded-lg cursor-pointer transition">Employer Panel</button>
+                </div>
+                <button id="logoutBtn" class="text-xs font-medium text-red-400 bg-red-500/10 border border-red-500/20 px-3 py-2 rounded-xl hover:bg-red-500/20 transition cursor-pointer">Logout</button>
+            </div>
+        </header>
+
+        <section id="candidateSection" class="space-y-6 hidden">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 bg-slate-900 border border-slate-800 p-4 rounded-xl items-center">
+                <input type="text" id="jobSearchInput" placeholder="🔍 Search titles or companies live..." class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3.5 py-2 text-sm text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                <div class="md:col-span-2 flex flex-wrap gap-2 md:justify-end">
+                    <button onclick="filterJobs('')" class="chip-filter px-3 py-1.5 text-xs font-semibold rounded-lg bg-indigo-500 text-white cursor-pointer transition">All Jobs</button>
+                    <button onclick="filterJobs('frontend')" class="chip-filter px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-800 text-slate-400 cursor-pointer transition">Frontend</button>
+                    <button onclick="filterJobs('backend')" class="chip-filter px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-800 text-slate-400 cursor-pointer transition">Backend</button>
+                    <button onclick="filterJobs('fullstack')" class="chip-filter px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-800 text-slate-400 cursor-pointer transition">Fullstack</button>
+                </div>
+            </div>
+            <div id="jobGrid" class="grid grid-cols-1 md:grid-cols-2 gap-6"></div>
+        </section>
+
+        <section id="employerSection" class="space-y-8 hidden">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4 h-fit shadow-xl">
+                    <h3 id="formActionTitle" class="text-lg font-bold text-emerald-400">Post an active Vacancy</h3>
+                    <form id="postJobForm" class="space-y-4">
+                        <input type="hidden" id="editJobId">
+                        <div>
+                            <label class="block text-xs font-medium text-slate-400 mb-1">Job Title</label>
+                            <input type="text" id="jobTitle" placeholder="Software Engineer II" required class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3.5 py-2 text-sm text-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-400 mb-1">Company Name</label>
+                            <input type="text" id="jobCompany" placeholder="Google India" required class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3.5 py-2 text-sm text-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="block text-xs font-medium text-slate-400 mb-1">Domain Stack</label>
+                                <select id="jobCategory" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                                    <option value="frontend">Frontend</option>
+                                    <option value="backend">Backend</option>
+                                    <option value="fullstack">Fullstack</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-slate-400 mb-1">Compensation</label>
+                                <input type="text" id="jobSalary" placeholder="₹12 - 15 LPA" required class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3.5 py-2 text-sm text-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-400 mb-1">Location</label>
+                            <input type="text" id="jobLocation" placeholder="Nagpur / Remote" required class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3.5 py-2 text-sm text-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-400 mb-1">Role Breakdown</label>
+                            <textarea id="jobDescription" rows="3" placeholder="Specify project descriptions..." required class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3.5 py-2 text-xs text-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+                        </div>
+                        <div class="flex gap-2">
+                            <button type="submit" id="jobFormSubmitBtn" class="flex-1 bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-bold py-2 rounded-lg text-xs transition cursor-pointer">Publish Position</button>
+                            <button type="button" id="cancelEditBtn" class="hidden flex-1 bg-slate-800 hover:bg-slate-700 font-bold py-2 rounded-lg text-xs transition cursor-pointer">Cancel Edit</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="lg:col-span-2 space-y-6">
+                    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-md">
+                        <h3 class="text-base font-bold text-slate-200 mb-4">Your Active Managed Postings</h3>
+                        <div id="employerJobsList" class="space-y-3 max-h-64 overflow-y-auto pr-1"></div>
+                    </div>
+                    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-md">
+                        <h3 class="text-base font-bold text-indigo-400 mb-4">Incoming Applications Pipeline</h3>
+                        <div id="employerApplicantsList" class="space-y-3 max-h-64 overflow-y-auto pr-1"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <div id="applyModal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+            <h3 class="text-xl font-bold text-indigo-400" id="modalJobTitle">Submit Application</h3>
+            <form id="submitApplicationForm" class="space-y-4">
+                <input type="hidden" id="modalJobId">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-400 mb-1">Full Name</label>
+                    <input type="text" id="candidateName" required class="w-full bg-slate-950 border border-slate-800 rounded-lg px-4 py-2 text-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-400 mb-1">Email Address</label>
+                    <input type="email" id="candidateEmail" required class="w-full bg-slate-950 border border-slate-800 rounded-lg px-4 py-2 text-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-400 mb-1">Resume Cloud Document Link</label>
+                    <input type="url" id="resumeLink" placeholder="https://drive.google.com/..." required class="w-full bg-slate-950 border border-slate-800 rounded-lg px-4 py-2 text-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-400 mb-1">Cover Letter <span class="text-slate-600 text-[10px]">(Optional)</span></label>
+                    <textarea id="coverLetter" rows="2" placeholder="Introduce yourself..." class="w-full bg-slate-950 border border-slate-800 rounded-lg px-4 py-2 text-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+                </div>
+                <div class="flex gap-3 pt-2">
+                    <button type="button" id="closeModalBtn" class="flex-1 bg-slate-800 hover:bg-slate-700 text-xs font-semibold py-2.5 rounded-lg cursor-pointer">Dismiss</button>
+                    <button type="submit" class="flex-1 bg-indigo-500 hover:bg-indigo-600 text-white text-xs font-bold py-2.5 rounded-lg cursor-pointer">Submit Profile</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // System Session Memory Cache
+        let sessionUser = null;
+        let isLoginMode = true;
+        let currentCategory = '';
+
+        // DOM Triggers
+        const authContainer = document.getElementById('authContainer');
+        const appDashboard = document.getElementById('appDashboard');
+        const authForm = document.getElementById('authForm');
+        const authToggleBtn = document.getElementById('authToggleBtn');
+        const nameFieldWrapper = document.getElementById('nameFieldWrapper');
+        const roleFieldWrapper = document.getElementById('roleFieldWrapper');
+        const authSubmitBtn = document.getElementById('authSubmitBtn');
+        const authSubtitle = document.getElementById('authSubtitle');
+        const logoutBtn = document.getElementById('logoutBtn');
+
+        const tabCandidate = document.getElementById('tabCandidate');
+        const tabEmployer = document.getElementById('tabEmployer');
+        const candidateSection = document.getElementById('candidateSection');
+        const employerSection = document.getElementById('employerSection');
+
+        // Toggle Registration / Login Layout States
+        authToggleBtn.addEventListener('click', () => {
+            isLoginMode = !isLoginMode;
+            nameFieldWrapper.classList.toggle('hidden', isLoginMode);
+            roleFieldWrapper.classList.toggle('hidden', isLoginMode);
+            authSubmitBtn.textContent = isLoginMode ? "Login Session" : "Create Account";
+            authSubtitle.textContent = isLoginMode ? "Sign in to access your talent nodes" : "Register a brand new platform coordinate link";
+            document.getElementById('authToggleText').textContent = isLoginMode ? "New to TalentGrid?" : "Already mapped an account?";
+            authToggleBtn.textContent = isLoginMode ? "Create Account" : "Login Session";
+        });
+
+        // Execute Auth Post Transactions
+        authForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const endpoint = isLoginMode ? '/api/jobs/login' : '/api/jobs/register';
+            const payload = {
+                email: document.getElementById('authEmail').value,
+                password: document.getElementById('authPassword').value,
+                ...( !isLoginMode && {
+                    name: document.getElementById('authName').value,
+                    role: document.getElementById('authRole').value
+                })
+            };
+
+            try {
+                const res = await fetch(endpoint, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+
+                if (!res.ok) return alert(data.error);
+
+                sessionUser = data.user;
+                authForm.reset();
+                launchSessionView();
+            } catch (err) { alert("Authorization pipeline error"); }
+        });
+
+        function launchSessionView() {
+            authContainer.classList.add('hidden');
+            appDashboard.classList.remove('hidden');
+            document.getElementById('sessionUserName').textContent = sessionUser.name;
+            document.getElementById('sessionUserRole').textContent = sessionUser.role;
+
+            if (sessionUser.role === 'candidate') {
+                tabEmployer.classList.add('hidden');
+                routeToTab('candidate');
+            } else {
+                tabEmployer.classList.remove('hidden');
+                routeToTab('employer');
+            }
+        }
+
+        function routeToTab(target) {
+            candidateSection.classList.toggle('hidden', target !== 'candidate');
+            employerSection.classList.toggle('hidden', target !== 'employer');
+
+            tabCandidate.className = `px-4 py-2 font-bold text-xs rounded-lg cursor-pointer transition ${target === 'candidate' ? 'bg-indigo-500 text-white' : 'text-slate-400 hover:text-slate-200'}`;
+            tabEmployer.className = `px-4 py-2 font-bold text-xs rounded-lg cursor-pointer transition ${target === 'employer' ? 'bg-emerald-500 text-slate-950' : 'text-slate-400 hover:text-slate-200'}`;
+
+            if (target === 'candidate') fetchAndRenderJobs();
+            if (target === 'employer') refreshEmployerDashboard();
+        }
+
+        tabCandidate.addEventListener('click', () => routeToTab('candidate'));
+        tabEmployer.addEventListener('click', () => routeToTab('employer'));
+
+        logoutBtn.addEventListener('click', () => {
+            sessionUser = null;
+            appDashboard.classList.add('hidden');
+            authContainer.classList.remove('hidden');
+        });
+
+        // ==========================================
+        // CANDIDATE RENDERING ENGINE
+        // ==========================================
+        const jobGrid = document.getElementById('jobGrid');
+        const jobSearchInput = document.getElementById('jobSearchInput');
+
+        jobSearchInput.addEventListener('input', () => fetchAndRenderJobs(currentCategory));
+
+        async function fetchAndRenderJobs(category = '') {
+            currentCategory = category;
+            const searchVal = jobSearchInput.value;
+            let url = `/api/jobs?`;
+            if (category) url += `category=${category}&`;
+            if (searchVal) url += `search=${encodeURIComponent(searchVal)}`;
+
+            try {
+                const res = await fetch(url);
+                const jobs = await res.json();
+                
+                if(jobs.length === 0) {
+                    jobGrid.innerHTML = `<p class="text-slate-500 text-xs text-center col-span-full py-8">No matching openings found.</p>`;
+                    return;
+                }
+
+                jobGrid.innerHTML = jobs.map(job => `
+                    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between shadow-lg">
+                        <div class="space-y-2">
+                            <div class="flex justify-between items-start gap-2">
+                                <div>
+                                    <h3 class="text-base font-bold text-slate-100">${job.title}</h3>
+                                    <p class="text-xs text-indigo-400 font-semibold">${job.company}</p>
+                                </div>
+                                <span class="text-[9px] uppercase font-bold tracking-wider px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">${job.category}</span>
+                            </div>
+                            <p class="text-xs text-slate-400 line-clamp-3">${job.description}</p>
+                            <div class="flex gap-4 text-[11px] text-slate-500 font-medium">
+                                <span>📍 ${job.location}</span> <span>💰 ${job.salary}</span>
+                            </div>
+                        </div>
+                        <div class="mt-4 pt-3 border-t border-slate-800/50 flex justify-end">
+                            <button onclick="openApplyModal('${job._id}', '${job.title.replace(/'/g, "\\'")}')" class="bg-indigo-500 hover:bg-indigo-600 text-white text-xs font-bold px-3.5 py-1.5 rounded-lg transition cursor-pointer">Apply Now</button>
+                        </div>
+                    </div>
+                `).join('');
+            } catch(err) {}
+        }
+
+        window.filterJobs = (cat) => {
+            const chips = document.querySelectorAll('.chip-filter');
+            chips.forEach(c => {
+                const matched = c.getAttribute('onclick').includes(`'${cat}'`);
+                c.className = `chip-filter px-3 py-1.5 text-xs font-semibold rounded-lg transition cursor-pointer ${matched ? 'bg-indigo-500 text-white' : 'bg-slate-800 text-slate-400'}`;
+            });
+            fetchAndRenderJobs(cat);
+        };
+
+        const applyModal = document.getElementById('applyModal');
+        window.openApplyModal = (id, title) => {
+            document.getElementById('modalJobId').value = id;
+            document.getElementById('modalJobTitle').textContent = `Apply for: ${title}`;
+            if(sessionUser) {
+                document.getElementById('candidateName').value = sessionUser.name;
+                document.getElementById('candidateEmail').value = sessionUser.email;
+            }
+            applyModal.classList.remove('hidden');
+        };
+
+        document.getElementById('closeModalBtn').addEventListener('click', () => applyModal.classList.add('hidden'));
+
+        document.getElementById('submitApplicationForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const payload = {
+                jobId: document.getElementById('modalJobId').value,
+                candidateName: document.getElementById('candidateName').value,
+                candidateEmail: document.getElementById('candidateEmail').value,
+                resumeLink: document.getElementById('resumeLink').value,
+                coverLetter: document.getElementById('coverLetter').value
+            };
+
+            try {
+                const res = await fetch('/api/jobs/apply', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                if(res.ok) {
+                    alert("Application sent successfully!");
+                    applyModal.classList.add('hidden');
+                    document.getElementById('submitApplicationForm').reset();
+                }
+            } catch (err) {}
+        });
+
+        // ==========================================
+        // EMPLOYER CORE RUNTIME MANAGEMENT ENGINE
+        // ==========================================
+        const postJobForm = document.getElementById('postJobForm');
+        const employerJobsList = document.getElementById('employerJobsList');
+        const employerApplicantsList = document.getElementById('employerApplicantsList');
+        const editJobId = document.getElementById('editJobId');
+        const cancelEditBtn = document.getElementById('cancelEditBtn');
+
+        async function refreshEmployerDashboard() {
+            if(!sessionUser) return;
+            try {
+                // 1. Render employer's specific active managed postings
+                const jobsRes = await fetch(`/api/jobs/employer/${sessionUser.id}`);
+                const jobs = await jobsRes.json();
+                employerJobsList.innerHTML = jobs.length === 0 ? `<p class="text-xs text-slate-500 py-2">No active postings deployed.</p>` :
+                    jobs.map(j => `
+                        <div class="bg-slate-950 p-3 border border-slate-800 rounded-xl flex justify-between items-center text-xs">
+                            <div>
+                                <p class="font-bold text-slate-200">${j.title}</p>
+                                <p class="text-[10px] text-slate-500">${j.location} • ${j.salary}</p>
+                            </div>
+                            <div class="flex gap-2">
+                                <button onclick="triggerEditJob('${j._id}', '${j.title.replace(/'/g, "\\'")}', '${j.company.replace(/'/g, "\\'")}', '${j.category}', '${j.location.replace(/'/g, "\\'")}', '${j.salary.replace(/'/g, "\\'")}', '${j.description.replace(/'/g, "\\'")}')" class="text-indigo-400 hover:underline cursor-pointer">Edit</button>
+                                <button onclick="triggerDeleteJob('${j._id}')" class="text-red-400 hover:underline cursor-pointer">Wipe</button>
+                            </div>
+                        </div>
+                    `).join('');
+
+                // 2. Render targeted matching incoming applicants only
+                const appRes = await fetch(`/api/jobs/applicants/${sessionUser.id}`);
+                const apps = await appRes.json();
+                employerApplicantsList.innerHTML = apps.length === 0 ? `<p class="text-xs text-slate-500 py-2">Pipeline clear. No incoming candidates registered yet.</p>` :
+                    apps.map(a => `
+                        <div class="bg-slate-950 p-3 border border-slate-800 rounded-xl text-xs space-y-1">
+                            <div class="flex justify-between">
+                                <span class="font-bold text-indigo-300">${a.candidateName}</span>
+                                <span class="text-[10px] bg-slate-800 text-slate-400 px-1.5 rounded font-medium">${a.jobId ? a.jobId.title : 'Deleted Position'}</span>
+                            </div>
+                            <p class="text-[11px] text-slate-400 font-mono">${a.candidateEmail}</p>
+                            ${a.coverLetter ? `<p class="text-[11px] text-slate-500 italic mt-1">"${a.coverLetter}"</p>` : ''}
+                            <div class="pt-1 flex justify-end">
+                                <a href="${a.resumeLink}" target="_blank" class="text-[10px] bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 px-2 py-0.5 rounded hover:bg-indigo-500/20">Review Resume ↗</a>
+                            </div>
+                        </div>
+                    `).join('');
+            } catch(err) {}
+        }
+
+        postJobForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const isEdit = editJobId.value !== "";
+            const url = isEdit ? `/api/jobs/employer/${editJobId.value}` : '/api/jobs/employer';
+            const method = isEdit ? 'PUT' : 'POST';
+
+            const payload = {
+                title: document.getElementById('jobTitle').value,
+                company: document.getElementById('jobCompany').value,
+                category: document.getElementById('jobCategory').value,
+                location: document.getElementById('jobLocation').value,
+                salary: document.getElementById('jobSalary').value,
+                description: document.getElementById('jobDescription').value,
+                employerId: sessionUser.id
+            };
+
+            try {
+                const res = await fetch(url, {
+                    method,
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                if(res.ok) {
+                    alert(isEdit ? "Job modifications saved!" : "Job vacancy published live!");
+                    resetEmployerForm();
+                    refreshEmployerDashboard();
+                }
+            } catch(err) {}
+        });
+
+        window.triggerEditJob = (id, title, company, category, location, salary, description) => {
+            editJobId.value = id;
+            document.getElementById('jobTitle').value = title;
+            document.getElementById('jobCompany').value = company;
+            document.getElementById('jobCategory').value = category;
+            document.getElementById('jobLocation').value = location;
+            document.getElementById('jobSalary').value = salary;
+            document.getElementById('jobDescription').value = description;
+
+            document.getElementById('formActionTitle').textContent = "Modify Vacancy Post Node";
+            document.getElementById('jobFormSubmitBtn').textContent = "Save Changes";
+            cancelEditBtn.classList.remove('hidden');
+        };
+
+        function resetEmployerForm() {
+            editJobId.value = "";
+            postJobForm.reset();
+            document.getElementById('formActionTitle').textContent = "Post an active Vacancy";
+            document.getElementById('jobFormSubmitBtn').textContent = "Publish Position";
+            cancelEditBtn.classList.add('hidden');
+        }
+
+        cancelEditBtn.addEventListener('click', resetEmployerForm);
+
+        window.triggerDeleteJob = async (id) => {
+            if(!confirm("Are you sure you want to drop this active career post?")) return;
+            try {
+                const res = await fetch(`/api/jobs/employer/${id}`, { method: 'DELETE' });
+                if(res.ok) {
+                    alert("Job dropped successfully.");
+                    refreshEmployerDashboard();
+                }
+            } catch(err) {}
+        };
+    </script>
+</body>
+</html>

@@ -1,13 +1,25 @@
 const express = require('express');
-const { handleCreateNewJob, handleGetAllJobs, handleApplyToJob } = require('../controllers/jobs');
+const { 
+    handleRegister, handleLogin,
+    handleCreateNewJob, handleGetEmployerJobs, handleUpdateJob, handleDeleteJob, handleGetApplicants,
+    handleGetAllJobs, handleApplyToJob 
+} = require('../controllers/jobs');
 
 const router = express.Router();
 
-// Maps to: GET /api/jobs (Fetch or query search) & POST /api/jobs (Publish a listing)
-router.get('/', handleGetAllJobs);
-router.post('/', handleCreateNewJob);
+// Auth Endpoints
+router.post('/register', handleRegister);
+router.post('/login', handleLogin);
 
-// Maps to: POST /api/jobs/apply
+// Candidate Actions
+router.get('/', handleGetAllJobs);
 router.post('/apply', handleApplyToJob);
+
+// Employer Actions
+router.post('/employer', handleCreateNewJob);
+router.get('/employer/:employerId', handleGetEmployerJobs);
+router.put('/employer/:jobId', handleUpdateJob);
+router.delete('/employer/:jobId', handleDeleteJob);
+router.get('/applicants/:employerId', handleGetApplicants);
 
 module.exports = router;

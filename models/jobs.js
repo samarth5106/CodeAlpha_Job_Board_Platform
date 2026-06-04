@@ -1,35 +1,17 @@
 const mongoose = require('mongoose');
 
 const jobSchema = new mongoose.Schema({
-    title: {
-        type: String,
-        required: true,
-        trim: true
-    },
-    company: {
-        type: String,
-        required: true,
-        trim: true
-    },
-    location: {
-        type: String,
+    employerId: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'account',
         required: true
     },
-    salary: {
-        type: String,
-        required: true
-    },
-    description: {
-        type: String,
-        required: true
-    },
-    category: {
-        type: String,
-        required: true,
-        lowercase: true, // e.g., 'frontend', 'backend', 'fullstack'
-        trim: true
-    }
+    title: { type: String, required: true, trim: true },
+    company: { type: String, required: true, trim: true },
+    location: { type: String, required: true },
+    salary: { type: String, required: true },
+    description: { type: String, required: true },
+    category: { type: String, required: true, lowercase: true, trim: true }
 }, { timestamps: true });
 
-const Job = mongoose.model('job', jobSchema);
-module.exports = Job;
+module.exports = mongoose.model('job', jobSchema);
